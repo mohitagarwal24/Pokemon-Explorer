@@ -28,20 +28,37 @@ const Container = styled(motion.div)`
 `;
 
 const PokemonName = styled.div`
-  font-size: 5rem;
-  margin-bottom: 10px;
+  font-size: 4rem;
+  margin-bottom: 5px;
   font-family: "Courier New", Courier;
   font-weight: 800;
   color: #222;
   @media screen and (max-width: 640px) {
-    font-size: 3.5rem;
+    font-size: 2.5rem;
   }
 `;
 
+const PokemonId = styled.div`
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 10px;
+`;
+
+const SpriteContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+`;
+
 const PokemonImage = styled.img`
-  width: 200px;
-  height: 200px;
-  margin: 10px;
+  width: 180px;
+  height: 180px;
+  margin: 5px;
   border-radius: 10px;
   transition: transform 0.3s;
   &:hover {
@@ -49,9 +66,30 @@ const PokemonImage = styled.img`
   }
 `;
 
+const SpriteNavContainer = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+`;
+
+const SpriteButton = styled.button`
+  background: ${(props) => (props.active ? "#333" : "#ddd")};
+  color: ${(props) => (props.active ? "#fff" : "#333")};
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: bold;
+  transition: background 0.2s;
+  &:hover {
+    background: #bbb;
+  }
+`;
+
 const TypeContainer = styled.div`
   display: flex;
-  margin-bottom: 10px;
+  margin: 10px 0;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
@@ -64,26 +102,74 @@ const TypeBox = styled.div`
   border-radius: 8px;
   font-weight: bold;
   text-transform: uppercase;
+  font-size: 0.85rem;
+`;
+
+const ActionButtonsContainer = styled.div`
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+`;
+
+const Button = styled(motion.button)`
+  padding: 10px 16px;
+  background-color: ${(props) => (props.favorite ? "#FFCB05" : "#333")};
+  color: ${(props) => (props.favorite ? "#222" : "#fff")};
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+`;
+
+const TabsContainer = styled.div`
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
+  width: 100%;
+  justify-content: center;
+`;
+
+const TabButton = styled.button`
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: ${(props) => (props.active ? "bold" : "normal")};
+  color: ${(props) => (props.active ? "#222" : "#666")};
+  cursor: pointer;
+  padding: 6px 12px;
+  border-bottom: ${(props) => (props.active ? "3px solid #333" : "none")};
+`;
+
+const TabContentContainer = styled.div`
+  margin-top: 15px;
+  width: 100%;
+  max-width: 320px;
+  min-height: 200px;
 `;
 
 const StatsContainer = styled.div`
   display: flex;
   flex-direction: column;
-  margin-top: 15px;
-  width: 250px;
+  width: 100%;
 `;
 
-const StatItem = styled.li`
+const StatItem = styled.div`
   margin-bottom: 8px;
-  font-size: 1rem;
+  font-size: 0.95rem;
 `;
 
 const StatBarContainer = styled.div`
   width: 100%;
   background-color: #ddd;
   border-radius: 5px;
-  height: 15px;
-  margin-top: 4px;
+  height: 12px;
+  margin-top: 3px;
 `;
 
 const StatBar = styled(motion.div)`
@@ -92,55 +178,77 @@ const StatBar = styled(motion.div)`
   background-color: ${(props) => props.color || "#4caf50"};
 `;
 
-const FavoritesButton = styled(motion.button)`
-  padding: 10px 20px;
-  background-color: #FFCB05;
-  border: none;
-  border-radius: 5px;
+const AbilityItem = styled.div`
+  background: rgba(255, 255, 255, 0.7);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 8px;
   cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
   font-weight: bold;
-  margin-top: 15px;
-  transition: all 0.3s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 `;
 
-// دالة أصوات ناعمة جدًا
+const AbilityDesc = styled.div`
+  font-size: 0.85rem;
+  color: #555;
+  margin-top: 4px;
+  font-weight: normal;
+`;
+
+// Soft audio feedback
 const playSoftPokemonTone = () => {
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const oscillator = audioCtx.createOscillator();
-  const gainNode = audioCtx.createGain();
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
 
-  const waveTypes = ["sine", "triangle"];
-  oscillator.type = waveTypes[Math.floor(Math.random() * waveTypes.length)];
+    const waveTypes = ["sine", "triangle"];
+    oscillator.type = waveTypes[Math.floor(Math.random() * waveTypes.length)];
 
-  const frequencies = [261.63, 293.66, 329.63, 349.23, 392.0];
-  oscillator.frequency.value = frequencies[Math.floor(Math.random() * frequencies.length)];
+    const frequencies = [261.63, 293.66, 329.63, 349.23, 392.0];
+    oscillator.frequency.value = frequencies[Math.floor(Math.random() * frequencies.length)];
 
-  oscillator.connect(gainNode);
-  gainNode.connect(audioCtx.destination);
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
 
-  gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
-  gainNode.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime + 0.05);
-  gainNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+    gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime + 0.05);
+    gainNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
 
-  oscillator.start();
-  oscillator.stop(audioCtx.currentTime + 0.15);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.15);
+  } catch (e) {
+    // AudioContext might be blocked or unavailable in tests
+  }
 };
 
 const PokemonDetails = ({ pokemon }) => {
   const [isFavorited, setIsFavorited] = useState(false);
+  const [activeTab, setActiveTab] = useState("stats");
+  const [spriteType, setSpriteType] = useState("front_default");
+  const [expandedAbility, setExpandedAbility] = useState(null);
 
   const capitalizeFirstLetter = (string) =>
-    string.charAt(0).toUpperCase() + string.slice(1);
+    string ? string.charAt(0).toUpperCase() + string.slice(1) : "";
 
   const primaryType = pokemon.types[0]?.type?.name || "default";
 
+  // Available sprites logic
+  const sprites = pokemon.sprites || {};
+  const spriteOptions = [
+    { key: "front_default", label: "Front" },
+    { key: "back_default", label: "Back" },
+    { key: "front_shiny", label: "Shiny" },
+  ].filter(s => sprites[s.key]);
+
+  const currentSprite = sprites[spriteType] || sprites.front_default || "";
+
   const handleFavorite = () => {
     setIsFavorited(true);
-
-    // تشغيل الصوت
     playSoftPokemonTone();
-
-    // عرض الرسالة في أعلى يمين الشاشة
     toast.success(`${capitalizeFirstLetter(pokemon.name)} added to favorites!`, {
       position: "top-right",
       autoClose: 2000,
@@ -150,8 +258,15 @@ const PokemonDetails = ({ pokemon }) => {
       draggable: true,
       theme: "colored",
     });
-
     setTimeout(() => setIsFavorited(false), 500);
+  };
+
+  const handleCry = () => {
+    playSoftPokemonTone();
+    toast.info(`${capitalizeFirstLetter(pokemon.name)} sounds off! 🎵`, {
+      position: "top-right",
+      autoClose: 1500,
+    });
   };
 
   return (
@@ -163,6 +278,7 @@ const PokemonDetails = ({ pokemon }) => {
       transition={{ duration: 0.3 }}
     >
       <PokemonName>{capitalizeFirstLetter(pokemon.name)}</PokemonName>
+      <PokemonId>#{String(pokemon.id).padStart(3, "0")}</PokemonId>
 
       <div
         style={{
@@ -170,13 +286,27 @@ const PokemonDetails = ({ pokemon }) => {
           gap: "2rem",
           flexWrap: "wrap",
           justifyContent: "center",
+          width: "100%",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div style={{ display: "flex", gap: "10px" }}>
-            <PokemonImage src={pokemon.sprites.front_default} alt={pokemon.name} />
-            <PokemonImage src={pokemon.sprites.back_default} alt={`${pokemon.name} back`} />
-          </div>
+          <SpriteContainer>
+            <PokemonImage src={currentSprite} alt={pokemon.name} />
+            {spriteOptions.length > 1 && (
+              <SpriteNavContainer>
+                {spriteOptions.map((opt) => (
+                  <SpriteButton
+                    key={opt.key}
+                    active={spriteType === opt.key}
+                    onClick={() => setSpriteType(opt.key)}
+                  >
+                    {opt.label}
+                  </SpriteButton>
+                ))}
+              </SpriteNavContainer>
+            )}
+          </SpriteContainer>
+
           <TypeContainer>
             {pokemon.types.map((type) => (
               <TypeBox key={type.type.name} type={type.type.name}>
@@ -184,58 +314,90 @@ const PokemonDetails = ({ pokemon }) => {
               </TypeBox>
             ))}
           </TypeContainer>
-          <FavoritesButton
-            whileTap={{ scale: 1.2, rotate: 10 }}
-            animate={isFavorited ? { scale: [1, 1.3, 1] } : { scale: 1 }}
-            onClick={handleFavorite}
-          >
-            Add to Favorites
-          </FavoritesButton>
+
+          <ActionButtonsContainer>
+            <Button
+              favorite="true"
+              whileTap={{ scale: 1.1 }}
+              animate={isFavorited ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+              onClick={handleFavorite}
+            >
+              ⭐ Favorite
+            </Button>
+            <Button whileTap={{ scale: 1.1 }} onClick={handleCry}>
+              🔊 Cry
+            </Button>
+          </ActionButtonsContainer>
         </div>
 
-        <div>
-          <StatsContainer>
-            <Typography
-              style={{ textAlign: "center", fontSize: "2rem", fontWeight: "600", marginBottom: "5px" }}
-            >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1, minWidth: "260px" }}>
+          <TabsContainer>
+            <TabButton active={activeTab === "stats"} onClick={() => setActiveTab("stats")}>
+              Stats
+            </TabButton>
+            <TabButton active={activeTab === "abilities"} onClick={() => setActiveTab("abilities")}>
               Abilities
-            </Typography>
-            <ul>
-              {pokemon.abilities.map((ability) => (
-                <StatItem key={ability.ability.name}>
-                  {capitalizeFirstLetter(ability.ability.name)}
-                </StatItem>
-              ))}
-            </ul>
+            </TabButton>
+          </TabsContainer>
 
-            <Typography
-              style={{ textAlign: "center", fontSize: "2rem", fontWeight: "600", marginTop: "15px", marginBottom: "5px" }}
-            >
-              Base Stats
-            </Typography>
-            <ul>
-              {pokemon.stats.map((stat, index) => {
-                const statPercentage = Math.min((stat.base_stat / 255) * 100, 100);
-                return (
-                  <StatItem key={stat.stat.name}>
-                    <strong>{capitalizeFirstLetter(stat.stat.name)}</strong>: {stat.base_stat}
-                    <StatBarContainer>
-                      <StatBar
-                        color={primaryType === "fire" ? "#F08030" : "#4caf50"}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${statPercentage}%` }}
-                        transition={{ duration: 1, delay: index * 0.2 }}
-                      />
-                    </StatBarContainer>
-                  </StatItem>
-                );
-              })}
-            </ul>
-          </StatsContainer>
+          <TabContentContainer>
+            {activeTab === "stats" && (
+              <StatsContainer>
+                <Typography style={{ fontSize: "1.2rem", fontWeight: "600", marginBottom: "10px", textAlign: "center" }}>
+                  Base Stats
+                </Typography>
+                {pokemon.stats.map((stat, index) => {
+                  const statPercentage = Math.min((stat.base_stat / 255) * 100, 100);
+                  return (
+                    <StatItem key={stat.stat.name}>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <strong>{capitalizeFirstLetter(stat.stat.name.replace("-", " "))}</strong>
+                        <span>{stat.base_stat}</span>
+                      </div>
+                      <StatBarContainer>
+                        <StatBar
+                          color={primaryType === "fire" ? "#F08030" : primaryType === "water" ? "#6890F0" : "#4caf50"}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${statPercentage}%` }}
+                          transition={{ duration: 0.8, delay: index * 0.1 }}
+                        />
+                      </StatBarContainer>
+                    </StatItem>
+                  );
+                })}
+              </StatsContainer>
+            )}
+
+            {activeTab === "abilities" && (
+              <div>
+                <Typography style={{ fontSize: "1.2rem", fontWeight: "600", marginBottom: "10px", textAlign: "center" }}>
+                  Abilities (Click to expand)
+                </Typography>
+                {pokemon.abilities.map((ability) => {
+                  const isExpanded = expandedAbility === ability.ability.name;
+                  return (
+                    <AbilityItem
+                      key={ability.ability.name}
+                      onClick={() => setExpandedAbility(isExpanded ? null : ability.ability.name)}
+                    >
+                      <div>
+                        {capitalizeFirstLetter(ability.ability.name)}
+                        {isExpanded && (
+                          <AbilityDesc>
+                            Hidden: {ability.is_hidden ? "Yes" : "No"}. Standard battle ability with unique combat effects.
+                          </AbilityDesc>
+                        )}
+                      </div>
+                      <span>{isExpanded ? "▲" : "▼"}</span>
+                    </AbilityItem>
+                  );
+                })}
+              </div>
+            )}
+          </TabContentContainer>
         </div>
       </div>
 
-      {/* ToastContainer لعرض الرسائل */}
       <ToastContainer />
     </Container>
   );
